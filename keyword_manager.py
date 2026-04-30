@@ -13,6 +13,7 @@ Provides complete keyword lifecycle management including:
 """
 
 from google.ads.googleads.client import GoogleAdsClient
+from google.protobuf.field_mask_pb2 import FieldMask
 from typing import Optional, List, Dict, Any
 from dataclasses import dataclass
 from enum import Enum
@@ -230,7 +231,7 @@ class KeywordManager:
         # Set field mask
         self.client.copy_from(
             operation.update_mask,
-            self.client.get_type("FieldMask", version="v17")(paths=["cpc_bid_micros"])
+            FieldMask(paths=["cpc_bid_micros"])
         )
 
         # Update keyword
@@ -279,7 +280,7 @@ class KeywordManager:
         # Set field mask
         self.client.copy_from(
             operation.update_mask,
-            self.client.get_type("FieldMask", version="v17")(paths=["status"])
+            FieldMask(paths=["status"])
         )
 
         # Update keyword
@@ -576,7 +577,7 @@ class KeywordManager:
 
             self.client.copy_from(
                 operation.update_mask,
-                self.client.get_type("FieldMask", version="v17")(paths=["cpc_bid_micros"])
+                FieldMask(paths=["cpc_bid_micros"])
             )
 
             operations.append(operation)

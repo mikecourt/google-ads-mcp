@@ -17,6 +17,7 @@ from typing import Optional, List, Dict, Any, Literal
 from enum import Enum
 from google.ads.googleads.client import GoogleAdsClient
 from google.ads.googleads.errors import GoogleAdsException
+from google.protobuf.field_mask_pb2 import FieldMask
 import json
 import asyncio
 from datetime import datetime, timedelta
@@ -557,8 +558,7 @@ async def google_ads_campaign_performance(params: CampaignPerformanceInput) -> s
                 metrics.average_cpc,
                 metrics.conversions,
                 metrics.conversions_value,
-                metrics.cost_per_conversion,
-                metrics.conversion_rate
+                metrics.cost_per_conversion
             FROM campaign
             WHERE segments.date DURING {params.date_range.value}
         """
@@ -591,10 +591,10 @@ async def google_ads_campaign_performance(params: CampaignPerformanceInput) -> s
                 'average_cpc': format_micros(row.metrics.average_cpc),
                 'conversions': row.metrics.conversions,
                 'conversions_value': row.metrics.conversions_value,
-                'conversion_rate': row.metrics.conversion_rate,
+                'conversion_rate': row.metrics.conversions / row.metrics.clicks if row.metrics.clicks > 0 else 0,
                 'cost_per_conversion': format_micros(row.metrics.cost_per_conversion) if row.metrics.conversions > 0 else 0
             })
-        
+
         if params.response_format == ResponseFormat.JSON:
             result = {
                 'campaigns': campaigns,
@@ -836,8 +836,7 @@ async def google_ads_ad_group_performance(params: AdGroupPerformanceInput) -> st
                 metrics.impressions,
                 metrics.ctr,
                 metrics.average_cpc,
-                metrics.conversions,
-                metrics.conversion_rate
+                metrics.conversions
             FROM ad_group
             WHERE segments.date DURING {params.date_range.value}
         """
@@ -862,9 +861,9 @@ async def google_ads_ad_group_performance(params: AdGroupPerformanceInput) -> st
                 'ctr': row.metrics.ctr,
                 'average_cpc': format_micros(row.metrics.average_cpc),
                 'conversions': row.metrics.conversions,
-                'conversion_rate': row.metrics.conversion_rate
+                'conversion_rate': row.metrics.conversions / row.metrics.clicks if row.metrics.clicks > 0 else 0
             })
-        
+
         if params.response_format == ResponseFormat.JSON:
             return json.dumps({'ad_groups': ad_groups, 'count': len(ad_groups)}, indent=2)
         else:
@@ -1004,8 +1003,7 @@ async def google_ads_update_campaign_budget(params: UpdateCampaignBudgetInput) -
         budget.resource_name = budget_resource
         budget.amount_micros = params.budget_amount_micros
         
-        budget_operation.update_mask = client.get_type("FieldMask")
-        budget_operation.update_mask.paths.append("amount_micros")
+        budget_operation.update_mask = FieldMask(paths=["amount_micros"])
         
         response = campaign_budget_service.mutate_campaign_budgets(
             customer_id=params.customer_id,
@@ -1055,8 +1053,7 @@ async def google_ads_update_campaign_status(params: UpdateCampaignStatusInput) -
         else:
             campaign.status = client.enums.CampaignStatusEnum.PAUSED
         
-        campaign_operation.update_mask = client.get_type("FieldMask")
-        campaign_operation.update_mask.paths.append("status")
+        campaign_operation.update_mask = FieldMask(paths=["status"])
         
         response = campaign_service.mutate_campaigns(
             customer_id=params.customer_id,
@@ -1101,9 +1098,22 @@ async def google_ads_custom_query(params: CustomQueryInput) -> str:
         results = []
         for row in rows:
             row_dict = {}
-            for field in row._pb:
-                if field:
-                    row_dict[field] = str(getattr(row, field))
+            # Use protobuf descriptor to iterate fields reliably
+            pb = row._pb
+            for field_descriptor in type(pb).DESCRIPTOR.fields:
+                value = getattr(pb, field_descriptor.name, None)
+                if value is not None:
+                    # Handle nested messages (e.g., campaign, metrics, ad_group)
+                    if field_descriptor.message_type:
+                        nested = {}
+                        for sub_field in field_descriptor.message_type.fields:
+                            sub_value = getattr(value, sub_field.name, None)
+                            if sub_value is not None and sub_value != 0 and sub_value != "":
+                                nested[sub_field.name] = sub_value
+                        if nested:
+                            row_dict[field_descriptor.name] = nested
+                    else:
+                        row_dict[field_descriptor.name] = value
             results.append(row_dict)
         
         if params.response_format == ResponseFormat.JSON:

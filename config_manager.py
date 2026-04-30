@@ -140,7 +140,7 @@ class GoogleAdsMCPConfig(BaseModel):
     features: FeaturesConfig = Field(default_factory=FeaturesConfig)
 
     # API settings
-    api_version: str = Field(default="v22", description="Google Ads API version")
+    api_version: str = Field(default="v23", description="Google Ads API version")
     use_proto_plus: bool = Field(default=True, description="Use proto-plus for API responses")
 
     # Response settings

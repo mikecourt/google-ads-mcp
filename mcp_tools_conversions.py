@@ -31,6 +31,7 @@ from conversion_manager import (
 from auth_manager import get_auth_manager
 from error_handler import ErrorHandler
 from logger import performance_logger, audit_logger
+from google.protobuf.field_mask_pb2 import FieldMask
 import json
 
 
@@ -728,7 +729,7 @@ def register_conversion_tools(mcp):
 
                 client.copy_from(
                     conversion_action_operation.update_mask,
-                    client.get_type("FieldMask", version="v17")(paths=field_paths)
+                    FieldMask(paths=field_paths)
                 )
 
                 conversion_action_service.mutate_conversion_actions(

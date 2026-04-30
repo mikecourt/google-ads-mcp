@@ -22,6 +22,7 @@ from typing import Dict, Any, List, Optional
 from dataclasses import dataclass
 from enum import Enum
 from google.ads.googleads.client import GoogleAdsClient
+from google.protobuf.field_mask_pb2 import FieldMask
 import hashlib
 
 
@@ -398,9 +399,7 @@ class ConversionManager:
 
         self.client.copy_from(
             conversion_action_operation.update_mask,
-            self.client.get_type("FieldMask", version="v17")(
-                paths=["attribution_model_settings.attribution_model"]
-            )
+            FieldMask(paths=["attribution_model_settings.attribution_model"])
         )
 
         response = conversion_action_service.mutate_conversion_actions(

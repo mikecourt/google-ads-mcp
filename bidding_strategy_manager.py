@@ -22,6 +22,7 @@ from typing import Dict, Any, List, Optional
 from dataclasses import dataclass
 from enum import Enum
 from google.ads.googleads.client import GoogleAdsClient
+from google.protobuf.field_mask_pb2 import FieldMask
 
 
 class BiddingStrategyType(str, Enum):
@@ -215,7 +216,7 @@ class BiddingStrategyManager:
         # Set field mask
         self.client.copy_from(
             bidding_strategy_operation.update_mask,
-            self.client.get_type("FieldMask", version="v17")(paths=field_mask_paths)
+            FieldMask(paths=field_mask_paths)
         )
 
         response = bidding_strategy_service.mutate_bidding_strategies(
@@ -257,7 +258,7 @@ class BiddingStrategyManager:
 
         self.client.copy_from(
             campaign_operation.update_mask,
-            self.client.get_type("FieldMask", version="v17")(paths=["bidding_strategy"])
+            FieldMask(paths=["bidding_strategy"])
         )
 
         response = campaign_service.mutate_campaigns(
@@ -367,7 +368,7 @@ class BiddingStrategyManager:
 
             self.client.copy_from(
                 operation.update_mask,
-                self.client.get_type("FieldMask", version="v17")(paths=["bid_modifier"])
+                FieldMask(paths=["bid_modifier"])
             )
 
             operations.append(operation)
@@ -414,7 +415,7 @@ class BiddingStrategyManager:
 
             self.client.copy_from(
                 operation.update_mask,
-                self.client.get_type("FieldMask", version="v17")(paths=["bid_modifier"])
+                FieldMask(paths=["bid_modifier"])
             )
 
             operations.append(operation)

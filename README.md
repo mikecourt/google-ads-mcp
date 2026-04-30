@@ -3,7 +3,7 @@
 ![Python Version](https://img.shields.io/badge/python-3.8%2B-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 ![MCP SDK](https://img.shields.io/badge/MCP-1.1.0%2B-purple)
-![Google Ads API](https://img.shields.io/badge/Google%20Ads%20API-v17%2B-red)
+![Google Ads API](https://img.shields.io/badge/Google%20Ads%20API-v23%2B-red)
 ![Status](https://img.shields.io/badge/status-Active%20Development-orange)
 
 A comprehensive Model Context Protocol (MCP) server for Google Ads API integration, enabling AI assistants like Claude, ChatGPT, and Gemini to analyze, manage, and optimize Google Ads campaigns through natural language conversations.
@@ -1089,7 +1089,7 @@ features:
   conversion_tracking: true
   audience_management: true
 
-api_version: v17  # Google Ads API version
+api_version: v23  # Google Ads API version
 default_page_size: 50
 character_limit: 25000  # MCP response size limit
 ```

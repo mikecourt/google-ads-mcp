@@ -12,6 +12,7 @@ Provides complete ad lifecycle management including:
 """
 
 from google.ads.googleads.client import GoogleAdsClient
+from google.protobuf.field_mask_pb2 import FieldMask
 from typing import Optional, List, Dict, Any
 from dataclasses import dataclass
 from enum import Enum
@@ -186,7 +187,7 @@ class AdManager:
         # Set field mask
         self.client.copy_from(
             ad_group_ad_operation.update_mask,
-            self.client.get_type("FieldMask", version="v17")(paths=["status"])
+            FieldMask(paths=["status"])
         )
 
         # Update ad
@@ -502,7 +503,7 @@ class AdManager:
 
             self.client.copy_from(
                 ad_group_ad_operation.update_mask,
-                self.client.get_type("FieldMask", version="v17")(paths=["status"])
+                FieldMask(paths=["status"])
             )
 
             operations.append(ad_group_ad_operation)
