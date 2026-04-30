@@ -1134,5 +1134,20 @@ async def google_ads_custom_query(params: CustomQueryInput) -> str:
 # ============================================================================
 
 if __name__ == "__main__":
-    # Run the MCP server
+    import os
+    from pathlib import Path
+    from dotenv import load_dotenv
+
+    # Load .env from the script's directory so the server works no matter
+    # what cwd the launcher (agent-deck, MCP host, etc.) starts it from.
+    load_dotenv(Path(__file__).resolve().parent / ".env")
+
+    initialize_client(
+        developer_token=os.environ["GOOGLE_ADS_DEVELOPER_TOKEN"],
+        client_id=os.environ["GOOGLE_ADS_CLIENT_ID"],
+        client_secret=os.environ["GOOGLE_ADS_CLIENT_SECRET"],
+        refresh_token=os.environ["GOOGLE_ADS_REFRESH_TOKEN"],
+        login_customer_id=os.environ.get("GOOGLE_ADS_LOGIN_CUSTOMER_ID"),
+    )
+
     mcp.run()
